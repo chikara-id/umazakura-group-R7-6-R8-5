@@ -1,0 +1,350 @@
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--g:#6b5ce7;--s:#d44f25;--k:#16a37a;--w:#ba7517;--gL:rgba(107,92,231,.12);--sL:rgba(212,79,37,.12);--kL:rgba(22,163,122,.12)}
+body{font-family:var(--font-sans);font-size:13px;color:var(--color-text-primary)}
+.tabs{display:flex;border-bottom:1px solid var(--color-border-tertiary);margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:9px 14px;font-size:12px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0;transition:color .15s}
+.tab:hover{color:var(--color-text-primary)}
+.tab.act{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.pg{display:none}.pg.act{display:block}
+.note{background:rgba(186,117,23,.08);border-left:3px solid var(--w);border-radius:8px;padding:10px 13px;margin-bottom:12px;font-size:11.5px;line-height:1.6;color:var(--color-text-secondary)}
+.note strong{color:var(--color-text-primary);font-weight:500}
+.sec{font-size:10px;letter-spacing:.07em;font-weight:500;color:var(--color-text-secondary);margin:16px 0 8px;text-transform:uppercase}
+.card{background:var(--color-background-secondary);border-radius:12px;padding:15px;margin-bottom:10px}
+.ch{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:4px}
+.ct{font-size:13px;font-weight:500}.cn{font-size:11px;color:var(--color-text-secondary)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+@media(max-width:540px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}}
+.kc{background:var(--color-background-secondary);border-radius:12px;padding:13px 15px}
+.kc.bg{border-left:3px solid var(--g)}.kc.bs{border-left:3px solid var(--s)}.kc.bk{border-left:3px solid var(--k)}
+.kl{font-size:10px;font-weight:500;color:var(--color-text-secondary);margin-bottom:5px}
+.kv{font-size:19px;font-weight:500;line-height:1.15}
+.ks{font-size:11px;color:var(--color-text-secondary);margin-top:3px}
+.bdg{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:12px;margin-top:4px}
+.bup{background:rgba(22,163,122,.14);color:var(--k)}.bdn{background:rgba(212,79,37,.14);color:var(--s)}
+.ms{background:var(--color-background-secondary);border-radius:10px;padding:11px 13px}
+.ms .ml{font-size:10px;color:var(--color-text-secondary);margin-bottom:3px;font-weight:500}
+.ms .mv{font-size:15px;font-weight:500;line-height:1.2}.ms .mss{font-size:10px;color:var(--color-text-secondary);margin-top:2px}
+.tw{overflow-x:auto;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead th{padding:7px 8px;text-align:left;font-weight:500;color:var(--color-text-secondary);border-bottom:2px solid var(--color-border-secondary);white-space:nowrap;background:var(--color-background-secondary);position:sticky;top:0}
+.tr{text-align:right}
+tbody tr:hover{background:var(--color-background-tertiary)}
+td{padding:5px 8px;border-bottom:1px solid var(--color-border-tertiary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ck td:first-child{border-left:3px solid var(--k)}.cs td:first-child{border-left:3px solid var(--s)}.cg td:first-child{border-left:3px solid var(--g)}
+.tot td{font-weight:500;background:var(--color-background-tertiary)}
+.up{color:var(--k);font-weight:500}.dn{color:var(--s);font-weight:500}
+.hm-scroll{overflow-x:auto}
+.hm{border-collapse:collapse;font-size:10.5px;width:100%}
+.hm th{padding:5px 6px;font-weight:500;color:var(--color-text-secondary);text-align:center;border-bottom:1px solid var(--color-border-tertiary);white-space:nowrap}
+.hm td{padding:4px 3px;text-align:center;border-radius:3px;white-space:nowrap;min-width:48px;font-variant-numeric:tabular-nums;font-size:10px}
+.hm .rl{text-align:left;padding-left:4px;font-weight:500;color:var(--color-text-secondary);min-width:44px}
+.sf{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.spx{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all .15s;user-select:none}
+.spx.ag{background:var(--gL);border-color:var(--g);color:var(--g)}
+.spx.as{background:var(--sL);border-color:var(--s);color:var(--s)}
+.spx.ak{background:var(--kL);border-color:var(--k);color:var(--k)}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+canvas{display:block;width:100%!important}
+</style>
+
+<div class="note">
+<strong>このダッシュボードの集計基準：</strong> 前年比は<strong>営業日ベース</strong>（休業日を除外し、今年売上÷営業日のみの前年売上で算出）。商品構成比は<strong>分類済み売上（フード＋アルコール＋ソフト＋コース）を分母にした実態比率</strong>。客単価は加重平均（売上÷客数）。
+</div>
+
+<div class="tabs">
+  <div class="tab act" onclick="sp('overview',this)">概要</div>
+  <div class="tab" onclick="sp('yoy',this)">前年比</div>
+  <div class="tab" onclick="sp('monthly',this)">月別推移</div>
+  <div class="tab" onclick="sp('heatmap',this)">ヒートマップ</div>
+  <div class="tab" onclick="sp('products',this)">商品分析</div>
+  <div class="tab" onclick="sp('table',this)">詳細テーブル</div>
+</div>
+
+<!-- OVERVIEW -->
+<div id="p-overview" class="pg act">
+  <p class="sec">年間KPI ─ 営業日ベース前年比</p>
+  <div class="g3">
+    <div class="kc bg">
+      <div class="kl">馬桜銀座通り店</div><div class="kv">1.91億</div>
+      <div class="ks">前年 1.99億 ／ 差 <span class="dn">−769万</span></div>
+      <span class="bdg bdn">前年比 96.1%</span>
+    </div>
+    <div class="kc bs">
+      <div class="kl">馬桜下通り店</div><div class="kv">1.66億</div>
+      <div class="ks">前年 1.90億 ／ 差 <span class="dn">−2,411万</span></div>
+      <span class="bdg bdn">前年比 87.3%</span>
+    </div>
+    <div class="kc bk">
+      <div class="kl">居酒屋 感</div><div class="kv">0.85億</div>
+      <div class="ks">前年 0.89億 ／ 差 <span class="dn">−438万</span></div>
+      <span class="bdg bdn">前年比 95.1%</span>
+    </div>
+  </div>
+  <div class="g4">
+    <div class="ms"><div class="ml">3店舗合計 今年</div><div class="mv">4.42億</div><div class="mss">442,097,450円</div></div>
+    <div class="ms"><div class="ml">3店舗合計 前年</div><div class="mv">4.78億</div><div class="mss">478,279,395円</div></div>
+    <div class="ms"><div class="ml">合計差額</div><div class="mv" style="color:var(--s)">−3,618万</div><div class="mss">前年比 92.4%</div></div>
+    <div class="ms"><div class="ml">合計客数</div><div class="mv">63,715人</div><div class="mss">3店舗年間</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">今年 vs 前年 比較（万円）</span></div><div style="position:relative;height:200px"><canvas id="c-ov-comp"></canvas></div>
+    <div class="card"><div class="ch"><span class="ct">月別売上推移（万円）</span></div><div style="position:relative;height:200px"><canvas id="c-ov-trend"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">月別客数推移（人）</span></div><div style="position:relative;height:170px"><canvas id="c-ov-cust"></canvas></div>
+    <div class="card"><div class="ch"><span class="ct">月別客単価推移（円・加重平均）</span></div><div style="position:relative;height:170px"><canvas id="c-ov-unit"></canvas></div>
+  </div>
+</div>
+
+<!-- YOY -->
+<div id="p-yoy" class="pg">
+  <div class="g4">
+    <div class="ms"><div class="ml">3店舗合計 前年比</div><div class="mv" style="color:var(--s)">92.4%</div><div class="mss">−3,618万円</div></div>
+    <div class="ms"><div class="ml">銀座通り 前年比</div><div class="mv" style="color:var(--s)">96.1%</div><div class="mss">−769万円</div></div>
+    <div class="ms"><div class="ml">下通り 前年比</div><div class="mv" style="color:var(--s)">87.3%</div><div class="mss">−2,411万円</div></div>
+    <div class="ms"><div class="ml">感 前年比</div><div class="mv" style="color:var(--s)">95.1%</div><div class="mss">−438万円</div></div>
+  </div>
+  <div class="card"><div class="ch"><span class="ct">月別前年比（%）営業日ベース</span><span class="cn">点線＝100%基準</span></div><div style="position:relative;height:210px"><canvas id="c-yoy-pct"></canvas></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">月別差額（万円）銀座通り</span></div><div style="position:relative;height:180px"><canvas id="c-yoy-dg"></canvas></div>
+    <div class="card"><div class="ch"><span class="ct">月別差額（万円）下通り</span></div><div style="position:relative;height:180px"><canvas id="c-yoy-ds"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">月別差額（万円）感</span></div><div style="position:relative;height:180px"><canvas id="c-yoy-dk"></canvas></div>
+    <div class="card"><div class="ch"><span class="ct">今年 vs 前年 年間（万円）</span></div><div style="position:relative;height:180px"><canvas id="c-yoy-ann"></canvas></div>
+  </div>
+  <p class="sec">月別前年比 詳細テーブル（全店・営業日ベース）</p>
+  <div class="tw"><table id="tbl-yoy-all"></table></div>
+</div>
+
+<!-- MONTHLY -->
+<div id="p-monthly" class="pg">
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">銀座通り 今年 vs 前年（万円）</span></div><div style="position:relative;height:190px"><canvas id="c-mg"></canvas></div>
+    <div class="card"><div class="ch"><span class="ct">下通り 今年 vs 前年（万円）</span></div><div style="position:relative;height:190px"><canvas id="c-ms"></canvas></div>
+  </div>
+  <div class="card"><div class="ch"><span class="ct">感 今年 vs 前年（万円）</span></div><div style="position:relative;height:170px"><canvas id="c-mk"></canvas></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">月別組数推移</span></div><div style="position:relative;height:180px"><canvas id="c-m-grp"></canvas></div>
+    <div class="card"><div class="ch"><span class="ct">月別予約来店客数</span></div><div style="position:relative;height:180px"><canvas id="c-m-rsv"></canvas></div>
+  </div>
+</div>
+
+<!-- HEATMAP -->
+<div id="p-heatmap" class="pg">
+  <div class="sf" id="hmFilter">
+    <div class="spx ag" data-store="g" onclick="switchHM('g',this)"><span class="dot" style="background:var(--g)"></span>銀座通り</div>
+    <div class="spx" data-store="s" onclick="switchHM('s',this)"><span class="dot" style="background:var(--s)"></span>下通り</div>
+    <div class="spx" data-store="k" onclick="switchHM('k',this)"><span class="dot" style="background:var(--k)"></span>居酒屋 感</div>
+  </div>
+  <div class="card"><div class="ch"><span class="ct" id="hm-title">銀座通り ─ 曜日×月 平均売上（万円）</span><span class="cn">濃緑＝高 / 赤＝低 / 灰＝休業含む</span></div><div class="hm-scroll"><table class="hm" id="hm-table"></table></div></div>
+  <div class="card"><div class="ch"><span class="ct">曜日別平均売上（3店舗・万円）</span></div><div style="position:relative;height:190px"><canvas id="c-hm-dow"></canvas></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">平日 vs 週末（万円）</span></div><div style="position:relative;height:170px"><canvas id="c-hm-wkd"></canvas></div>
+    <div class="card"><div class="ch"><span class="ct">天気別 平均売上（万円）</span></div><div style="position:relative;height:170px"><canvas id="c-hm-wthr"></canvas></div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div id="p-products" class="pg">
+  <div class="note">構成比は<strong>分類済み売上（フード＋アルコール＋ソフト＋コース）を100%とした実態比率</strong>。銀座通りはカテゴリ未登録のため対象外。下通りは分類済み売上が総売上の77.8%、感は37.2%（残りはエアレジ上で未分類）。</div>
+  <div class="g4">
+    <div class="ms"><div class="ml">下通り フード（実態）</div><div class="mv">55.8%</div><div class="mss">72,095,590円</div></div>
+    <div class="ms"><div class="ml">下通り コース（実態）</div><div class="mv">28.6%</div><div class="mss">36,992,547円</div></div>
+    <div class="ms"><div class="ml">感 アルコール（実態）</div><div class="mv">54.2%</div><div class="mss">17,100,149円</div></div>
+    <div class="ms"><div class="ml">感 フード（実態）</div><div class="mv">37.5%</div><div class="mss">11,835,607円</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">下通り ─ カテゴリ別月次（万円）</span></div><div style="position:relative;height:220px"><canvas id="c-pd-s"></canvas></div>
+    <div class="card"><div class="ch"><span class="ct">感 ─ カテゴリ別月次（万円）</span></div><div style="position:relative;height:220px"><canvas id="c-pd-k"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">下通り 構成比（実態）</span></div><div style="position:relative;height:190px"><canvas id="c-pd-pie-s"></canvas></div>
+    <div class="card"><div class="ch"><span class="ct">感 構成比（実態）</span></div><div style="position:relative;height:190px"><canvas id="c-pd-pie-k"></canvas></div>
+  </div>
+  <p class="sec">商品カテゴリ別 年間合計（実態比率）</p>
+  <div class="tw"><table id="tbl-prod"></table></div>
+</div>
+
+<!-- TABLE -->
+<div id="p-table" class="pg">
+  <p class="sec">銀座通り店 月別詳細（営業日ベース前年比）</p>
+  <div class="tw"><table id="tbl-g"></table></div>
+  <p class="sec">下通り店 月別詳細（営業日ベース前年比）</p>
+  <div class="tw"><table id="tbl-s"></table></div>
+  <p class="sec">居酒屋 感 月別詳細（営業日ベース前年比）</p>
+  <div class="tw"><table id="tbl-k"></table></div>
+  <p class="sec">3店舗合計 月別（営業日ベース前年比）</p>
+  <div class="tw"><table id="tbl-tot"></table></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const DK=matchMedia('(prefers-color-scheme:dark)').matches;
+const TC=DK?'rgba(255,255,255,0.6)':'rgba(0,0,0,0.5)';
+const GC=DK?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.06)';
+Chart.defaults.color=TC;Chart.defaults.font.family='var(--font-sans)';Chart.defaults.font.size=11;
+const G='#6b5ce7',S='#d44f25',K='#16a37a',W='#ba7517';
+const MO=['6月','7月','8月','9月','10月','11月','12月','1月','2月','3月','4月','5月'];
+const MO_F=['2025年6月','7月','8月','9月','10月','11月','12月','2026年1月','2月','3月','4月','5月'];
+
+/* 営業日ベースデータ */
+const T={
+  g:[11626055,12314266,15497852,15265477,16169887,18311520,17854821,15648544,16534823,17781015,14834902,19209347],
+  s:[14465813,13435103,15628783,15740227,15712080,15555386,13425615,8996565,12402108,13851026,12767129,14199665],
+  k:[5741035,5879530,7066780,6047672,6414657,8101317,7945926,6281168,7540062,8722533,6658302,8470459]
+};
+const P={
+  g:[14574832,14210094,16834628,16960768,18108889,20989880,18298188,13926952,16237819,17665243,14863570,16070714],
+  s:[15356850,15114384,16684154,16518031,16790052,18787039,17228361,12586485,14359622,16042989,15098680,15723894],
+  k:[6740840,6921566,8242764,8120132,7318459,9714123,8345752,5900781,7609379,8404621,4670633,7258227]
+};
+const DIFF={g:T.g.map((v,i)=>v-P.g[i]),s:T.s.map((v,i)=>v-P.s[i]),k:T.k.map((v,i)=>v-P.k[i])};
+const YOY={g:T.g.map((v,i)=>+(v/P.g[i]*100).toFixed(1)),s:T.s.map((v,i)=>+(v/P.s[i]*100).toFixed(1)),k:T.k.map((v,i)=>+(v/P.k[i]*100).toFixed(1))};
+const CUST={g:[1580,1662,2170,1992,2189,2300,2167,1985,2071,2276,1865,2435],s:[1924,1826,2269,2150,2168,2096,1777,1219,1686,1895,1726,1947],k:[1160,1107,1450,1226,1291,1557,1509,1221,1337,1634,1248,1600]};
+const UNIT={g:[7358,7409,7142,7663,7387,7962,8239,7883,7984,7812,7954,7889],s:[7519,7358,6888,7321,7247,7421,7555,7380,7356,7309,7397,7293],k:[4949,5311,4874,4933,4969,5203,5266,5144,5640,5338,5335,5294]};
+const GRP={g:[546,568,744,680,756,781,750,676,695,794,670,863],s:[766,728,875,858,826,800,704,484,660,728,679,782],k:[443,384,524,461,494,579,522,442,485,588,483,622]};
+const RSV={g:[1075,1234,1606,1503,1583,1737,1750,1372,1604,1741,1478,1945],s:[1093,1035,1272,1185,1156,1189,931,637,938,1064,824,1055],k:[616,725,773,654,551,896,903,623,842,1050,696,940]};
+/* 商品（万円） */
+const FOOD={s:[615,602,723,706,682,618,554,387,540,610,573,599],k:[90,89,119,90,103,110,102,77,90,115,81,117]};
+const ALC={s:[169,147,160,186,166,152,137,95,142,153,123,153],k:[127,119,152,132,138,156,148,119,150,168,131,170]};
+const SOFT={s:[18,19,27,24,23,21,19,11,17,18,20,20],k:[12,11,18,15,15,19,18,14,17,19,14,22]};
+const COURS={s:[350,291,298,345,373,428,306,186,254,306,240,322],k:[4,0,8,3,10,0,10,0,0,14,19,0]};
+/* 構成比実態 */
+const PIE={s:[55.8,13.8,1.8,28.6],k:[37.5,54.2,6.2,2.1]};
+const PROD_YEN={
+  s:{food:72095590,alc:17835888,soft:2367921,cours:36992547,base:129291946},
+  k:{food:11835607,alc:17100149,soft:1943876,cours:675006,base:31554638}
+};
+/* ヒートマップ（営業日平均・万円） */
+const HM={
+  g:[[18,38,28,18,44,81,52],[35,27,28,28,37,91,49],[38,43,45,39,53,69,56],[48,31,33,37,55,86,72],[41,38,37,33,54,92,78],[45,39,36,48,55,97,91],[47,55,47,47,65,88,61],[38,38,45,48,50,73,56],[50,38,49,46,52,92,86],[45,37,51,59,61,91,65],[40,32,36,38,49,98,59],[72,61,40,43,63,77,71]],
+  s:[[41,48,38,39,51,71,51],[40,37,31,31,47,72,53],[47,50,50,46,49,56,54],[43,38,44,50,55,78,65],[48,39,42,38,55,68,69],[47,35,26,49,50,72,74],[36,37,33,28,43,82,50],[14,19,41,36,36,56,37],[50,35,44,32,49,68,57],[31,33,44,39,60,67,51],[29,34,37,34,52,74,42],[90,44,40,39,47,64,56]],
+  k:[[16,13,19,15,21,36,15],[11,11,17,11,21,38,27],[18,23,22,17,26,31,21],[15,12,14,20,23,34,26],[23,14,17,14,18,32,29],[22,21,23,17,21,38,41],[20,22,22,15,30,40,33],[15,15,16,21,21,36,17],[25,23,17,25,29,39,31],[24,19,27,26,31,37,35],[12,22,19,18,30,32,24],[26,21,23,27,27,36,28]]
+};
+const DOW=['月','火','水','木','金','土','日'];
+const DOW_AVG={g:[43.5,39.5,39.3,40.1,53.2,85.8,66.3],s:[40.5,38.3,38.7,38.1,49.3,68.5,55.0],k:[19.0,17.9,19.7,18.7,24.7,35.8,27.3]};
+const WKD={g:[43.1,76.0],s:[41.1,61.7],k:[20.0,31.5]};
+const WTHR={g:[55,50,49],s:[47,46,49],k:[24,22,21]};
+
+const lo=(yf,extra={})=>({responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',labels:{boxWidth:9,padding:10}}},scales:{y:{grid:{color:GC},ticks:{callback:yf}},x:{grid:{color:GC}}},...extra});
+const fm=v=>Math.round(v/10000);
+const pages=['overview','yoy','monthly','heatmap','products','table'];
+const built={};
+function sp(id,el){
+  pages.forEach(p=>document.getElementById('p-'+p).classList.remove('act'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('act'));
+  document.getElementById('p-'+id).classList.add('act');el.classList.add('act');
+  if(!built[id]){built[id]=true;buildPage(id);}
+}
+function buildPage(id){
+  if(id==='overview')buildOverview();if(id==='yoy')buildYOY();if(id==='monthly')buildMonthly();
+  if(id==='heatmap')buildHeatmap();if(id==='products')buildProducts();if(id==='table')buildTable();
+}
+
+function buildOverview(){
+  const ln=(d,l,c)=>({label:l,data:d,borderColor:c,backgroundColor:c+'18',tension:0.35,borderWidth:2,pointRadius:3,fill:false});
+  new Chart(document.getElementById('c-ov-comp'),{type:'bar',data:{labels:['銀座通り','下通り','感'],datasets:[
+    {label:'今年',data:[1910,1662,849],backgroundColor:[G+'cc',S+'cc',K+'cc'],borderRadius:4},
+    {label:'前年(営業日)',data:[1987,1903,892],backgroundColor:[G+'2a',S+'2a',K+'2a'],borderRadius:4,borderWidth:1.5,borderColor:[G,S,K]}
+  ]},options:lo(v=>v+'万')});
+  new Chart(document.getElementById('c-ov-trend'),{type:'line',data:{labels:MO,datasets:[ln(T.g.map(fm),'銀座通り',G),ln(T.s.map(fm),'下通り',S),ln(T.k.map(fm),'感',K)]},options:lo(v=>v+'万')});
+  new Chart(document.getElementById('c-ov-cust'),{type:'line',data:{labels:MO,datasets:[ln(CUST.g,'銀座通り',G),ln(CUST.s,'下通り',S),ln(CUST.k,'感',K)]},options:lo(v=>v+'人')});
+  new Chart(document.getElementById('c-ov-unit'),{type:'line',data:{labels:MO,datasets:[ln(UNIT.g,'銀座通り',G),ln(UNIT.s,'下通り',S),ln(UNIT.k,'感',K)]},options:{...lo(v=>v.toLocaleString()+'円'),scales:{y:{grid:{color:GC},min:4500,ticks:{callback:v=>v.toLocaleString()+'円'}},x:{grid:{color:GC}}}}});
+}
+
+function buildYOY(){
+  const ref={type:'line',label:'100%',data:Array(12).fill(100),borderColor:'rgba(160,160,160,.45)',borderWidth:1.2,borderDash:[5,4],pointRadius:0,fill:false};
+  new Chart(document.getElementById('c-yoy-pct'),{type:'bar',data:{labels:MO,datasets:[
+    {label:'銀座通り',data:YOY.g,backgroundColor:YOY.g.map(v=>v>=100?G+'99':S+'88'),borderRadius:3},
+    {label:'下通り',data:YOY.s,backgroundColor:YOY.s.map(v=>v>=100?G+'77':S+'66'),borderRadius:3},
+    {label:'感',data:YOY.k,backgroundColor:YOY.k.map(v=>v>=100?G+'66':S+'55'),borderRadius:3},ref
+  ]},options:{...lo(v=>v+'%'),scales:{y:{grid:{color:GC},min:50,ticks:{callback:v=>v+'%'}},x:{grid:{color:GC}}}}});
+  const mkD=(cid,arr)=>{const c=arr.map(v=>v>=0?K+'cc':S+'cc');new Chart(document.getElementById(cid),{type:'bar',data:{labels:MO,datasets:[{data:arr.map(v=>Math.round(v/10000)),backgroundColor:c,borderRadius:3}]},options:{...lo(v=>(v>=0?'+':'')+v+'万'),plugins:{legend:{display:false}},scales:{y:{grid:{color:GC},ticks:{callback:v=>(v>=0?'+':'')+v+'万'}},x:{grid:{color:GC}}}}});};
+  mkD('c-yoy-dg',DIFF.g);mkD('c-yoy-ds',DIFF.s);mkD('c-yoy-dk',DIFF.k);
+  new Chart(document.getElementById('c-yoy-ann'),{type:'bar',data:{labels:['銀座通り','下通り','感'],datasets:[
+    {label:'今年',data:[1910,1662,849],backgroundColor:[G+'cc',S+'cc',K+'cc'],borderRadius:4},
+    {label:'前年(営業日)',data:[1987,1903,892],backgroundColor:[G+'2a',S+'2a',K+'2a'],borderRadius:4,borderWidth:1.5,borderColor:[G,S,K]}
+  ]},options:lo(v=>v+'万')});
+  // table
+  const tT=MO.map((_,i)=>T.g[i]+T.s[i]+T.k[i]),tP=MO.map((_,i)=>P.g[i]+P.s[i]+P.k[i]);
+  const el=document.getElementById('tbl-yoy-all');
+  let h=`<thead><tr><th>月</th><th class="tr">銀座 今年</th><th class="tr">前年</th><th class="tr">差額</th><th class="tr">前年比</th><th class="tr">下通 今年</th><th class="tr">前年</th><th class="tr">差額</th><th class="tr">前年比</th><th class="tr">感 今年</th><th class="tr">前年</th><th class="tr">差額</th><th class="tr">前年比</th><th class="tr">合計 今年</th><th class="tr">前年</th><th class="tr">差額</th><th class="tr">前年比</th></tr></thead><tbody>`;
+  MO_F.forEach((m,i)=>{
+    const f=(t,p)=>{const d=t-p,y=p>0?t/p*100:0;return`<td class="tr">${Math.round(t/10000).toLocaleString()}万</td><td class="tr">${Math.round(p/10000).toLocaleString()}万</td><td class="tr ${d>=0?'up':'dn'}">${d>=0?'+':''}${Math.round(d/10000).toLocaleString()}万</td><td class="tr ${y>=100?'up':'dn'}">${y.toFixed(1)}%</td>`;};
+    h+=`<tr><td>${m}</td>${f(T.g[i],P.g[i])}${f(T.s[i],P.s[i])}${f(T.k[i],P.k[i])}${f(tT[i],tP[i])}</tr>`;
+  });
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const tf=(t,p)=>{const d=t-p,y=t/p*100;return`<td class="tr">${Math.round(t/10000).toLocaleString()}万</td><td class="tr">${Math.round(p/10000).toLocaleString()}万</td><td class="tr ${d>=0?'up':'dn'}">${d>=0?'+':''}${Math.round(d/10000).toLocaleString()}万</td><td class="tr ${y>=100?'up':'dn'}">${y.toFixed(1)}%</td>`;};
+  h+=`<tr class="tot"><td>年間合計</td>${tf(sum(T.g),sum(P.g))}${tf(sum(T.s),sum(P.s))}${tf(sum(T.k),sum(P.k))}${tf(sum(tT),sum(tP))}</tr></tbody>`;
+  el.innerHTML=h;
+}
+
+function buildMonthly(){
+  const mk=(cid,t,p,c)=>new Chart(document.getElementById(cid),{type:'bar',data:{labels:MO,datasets:[{label:'今年',data:t.map(fm),backgroundColor:c+'cc',borderRadius:3},{label:'前年(営業日)',data:p.map(fm),backgroundColor:c+'2a',borderRadius:3,borderWidth:1.2,borderColor:c}]},options:lo(v=>v+'万')});
+  mk('c-mg',T.g,P.g,G);mk('c-ms',T.s,P.s,S);mk('c-mk',T.k,P.k,K);
+  const ln=(cid,d)=>new Chart(document.getElementById(cid),{type:'line',data:{labels:MO,datasets:[{label:'銀座通り',data:d.g,borderColor:G,tension:0.35,borderWidth:2,pointRadius:2},{label:'下通り',data:d.s,borderColor:S,tension:0.35,borderWidth:2,pointRadius:2},{label:'感',data:d.k,borderColor:K,tension:0.35,borderWidth:2,pointRadius:2}]},options:lo(v=>v)});
+  ln('c-m-grp',GRP);ln('c-m-rsv',RSV);
+}
+
+function renderHM(store){
+  const data=HM[store];const allV=data.flat().filter(v=>v>0);const mn=Math.min(...allV),mx=Math.max(...allV);
+  const col=(v)=>{if(!v)return'rgba(140,140,140,.1)';const t=(v-mn)/(mx-mn);if(t<0.25)return`rgba(212,79,37,${.15+t*.8})`;if(t<0.55)return`rgba(186,117,23,${.15+t*.6})`;return`rgba(22,163,122,${.2+t*.65})`;};
+  let h=`<tr><th class="rl">月</th>${DOW.map(d=>`<th>${d}</th>`).join('')}</tr>`;
+  MO.forEach((m,i)=>{h+=`<tr><td class="rl">${m}</td>${data[i].map(v=>{const t=v?(v-mn)/(mx-mn):0;const tcol=v===0?'var(--color-text-tertiary)':t>0.6?'rgba(0,0,0,.75)':'var(--color-text-secondary)';return`<td style="background:${col(v)};color:${tcol}">${v?v+'万':'-'}</td>`;}).join('')}</tr>`;});
+  document.getElementById('hm-table').innerHTML=h;
+}
+function buildHeatmap(){
+  renderHM('g');
+  new Chart(document.getElementById('c-hm-dow'),{type:'bar',data:{labels:DOW,datasets:[{label:'銀座通り',data:DOW_AVG.g,backgroundColor:G+'88'},{label:'下通り',data:DOW_AVG.s,backgroundColor:S+'88'},{label:'感',data:DOW_AVG.k,backgroundColor:K+'88'}]},options:lo(v=>v+'万')});
+  new Chart(document.getElementById('c-hm-wkd'),{type:'bar',data:{labels:['平日','週末'],datasets:[{label:'銀座通り',data:WKD.g,backgroundColor:G+'99'},{label:'下通り',data:WKD.s,backgroundColor:S+'99'},{label:'感',data:WKD.k,backgroundColor:K+'99'}]},options:lo(v=>v+'万')});
+  new Chart(document.getElementById('c-hm-wthr'),{type:'bar',data:{labels:['晴','曇','雨'],datasets:[{label:'銀座通り',data:WTHR.g,backgroundColor:G+'99'},{label:'下通り',data:WTHR.s,backgroundColor:S+'99'},{label:'感',data:WTHR.k,backgroundColor:K+'99'}]},options:lo(v=>v+'万')});
+}
+function switchHM(store,el){
+  document.querySelectorAll('#hmFilter .spx').forEach(b=>b.classList.remove('ag','as','ak'));
+  el.classList.add(store==='g'?'ag':store==='s'?'as':'ak');
+  const n={g:'銀座通り',s:'下通り',k:'居酒屋 感'};
+  document.getElementById('hm-title').textContent=`${n[store]} ─ 曜日×月 平均売上（万円）`;renderHM(store);
+}
+
+function buildProducts(){
+  const stk={responsive:true,maintainAspectRatio:false,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',labels:{boxWidth:9,padding:10}}},scales:{x:{stacked:true,grid:{color:GC}},y:{stacked:true,grid:{color:GC},ticks:{callback:v=>v+'万'}}}};
+  new Chart(document.getElementById('c-pd-s'),{type:'bar',data:{labels:MO,datasets:[{label:'フード',data:FOOD.s,backgroundColor:K+'bb'},{label:'アルコール',data:ALC.s,backgroundColor:G+'bb'},{label:'ソフト',data:SOFT.s,backgroundColor:W+'bb'},{label:'コース',data:COURS.s,backgroundColor:S+'bb'}]},options:stk});
+  new Chart(document.getElementById('c-pd-k'),{type:'bar',data:{labels:MO,datasets:[{label:'フード',data:FOOD.k,backgroundColor:K+'bb'},{label:'アルコール',data:ALC.k,backgroundColor:G+'bb'},{label:'ソフト',data:SOFT.k,backgroundColor:W+'bb'},{label:'コース',data:COURS.k,backgroundColor:S+'bb'}]},options:stk});
+  const po={responsive:true,maintainAspectRatio:false,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:10}}}};
+  new Chart(document.getElementById('c-pd-pie-s'),{type:'doughnut',data:{labels:['フード','アルコール','ソフト','コース'],datasets:[{data:PIE.s,backgroundColor:[K+'cc',G+'cc',W+'cc',S+'cc']}]},options:po});
+  new Chart(document.getElementById('c-pd-pie-k'),{type:'doughnut',data:{labels:['フード','アルコール','ソフト','コース'],datasets:[{data:PIE.k,backgroundColor:[K+'cc',G+'cc',W+'cc',S+'cc']}]},options:po});
+  const el=document.getElementById('tbl-prod');
+  const rows=[{name:'下通り',cls:'cs',d:PROD_YEN.s},{name:'感',cls:'ck',d:PROD_YEN.k}];
+  let h=`<thead><tr><th>店舗</th><th class="tr">フード</th><th class="tr">比率</th><th class="tr">アルコール</th><th class="tr">比率</th><th class="tr">ソフト</th><th class="tr">比率</th><th class="tr">コース</th><th class="tr">比率</th><th class="tr">分類済み計</th></tr></thead><tbody>`;
+  rows.forEach(r=>{const d=r.d;h+=`<tr class="${r.cls}"><td>${r.name}</td><td class="tr">${Math.round(d.food/10000).toLocaleString()}万</td><td class="tr">${(d.food/d.base*100).toFixed(1)}%</td><td class="tr">${Math.round(d.alc/10000).toLocaleString()}万</td><td class="tr">${(d.alc/d.base*100).toFixed(1)}%</td><td class="tr">${Math.round(d.soft/10000).toLocaleString()}万</td><td class="tr">${(d.soft/d.base*100).toFixed(1)}%</td><td class="tr">${Math.round(d.cours/10000).toLocaleString()}万</td><td class="tr">${(d.cours/d.base*100).toFixed(1)}%</td><td class="tr">${Math.round(d.base/10000).toLocaleString()}万</td></tr>`;});
+  h+='</tbody>';el.innerHTML=h;
+}
+
+function buildTable(){
+  const mk=(elId,t,p,cls,ck)=>{
+    const el=document.getElementById(elId);
+    let h=`<thead><tr><th>月</th><th class="tr">今年売上</th><th class="tr">前年売上</th><th class="tr">差額</th><th class="tr">前年比</th><th class="tr">客数</th><th class="tr">客単価</th><th class="tr">組数</th></tr></thead><tbody>`;
+    MO_F.forEach((m,i)=>{const d=t[i]-p[i],y=p[i]>0?t[i]/p[i]*100:0;
+      h+=`<tr class="${cls}"><td>${m}</td><td class="tr">${Math.round(t[i]/10000).toLocaleString()}万</td><td class="tr">${Math.round(p[i]/10000).toLocaleString()}万</td><td class="tr ${d>=0?'up':'dn'}">${d>=0?'+':''}${Math.round(d/10000).toLocaleString()}万</td><td class="tr ${y>=100?'up':'dn'}">${y.toFixed(1)}%</td><td class="tr">${CUST[ck][i].toLocaleString()}人</td><td class="tr">${UNIT[ck][i].toLocaleString()}円</td><td class="tr">${GRP[ck][i].toLocaleString()}組</td></tr>`;});
+    const sum=a=>a.reduce((x,y)=>x+y,0);const sT=sum(t),sP=sum(p),sD=sT-sP,sY=sT/sP*100;
+    h+=`<tr class="tot"><td>合計</td><td class="tr">${Math.round(sT/10000).toLocaleString()}万</td><td class="tr">${Math.round(sP/10000).toLocaleString()}万</td><td class="tr ${sD>=0?'up':'dn'}">${sD>=0?'+':''}${Math.round(sD/10000).toLocaleString()}万</td><td class="tr ${sY>=100?'up':'dn'}">${sY.toFixed(1)}%</td><td colspan="3"></td></tr></tbody>`;
+    el.innerHTML=h;
+  };
+  mk('tbl-g',T.g,P.g,'cg','g');mk('tbl-s',T.s,P.s,'cs','s');mk('tbl-k',T.k,P.k,'ck','k');
+  const tT=MO.map((_,i)=>T.g[i]+T.s[i]+T.k[i]),tP=MO.map((_,i)=>P.g[i]+P.s[i]+P.k[i]);
+  const el=document.getElementById('tbl-tot');
+  let h=`<thead><tr><th>月</th><th class="tr">合計 今年</th><th class="tr">合計 前年</th><th class="tr">差額</th><th class="tr">前年比</th><th class="tr">客数合計</th></tr></thead><tbody>`;
+  MO_F.forEach((m,i)=>{const d=tT[i]-tP[i],y=tP[i]>0?tT[i]/tP[i]*100:0;const c=CUST.g[i]+CUST.s[i]+CUST.k[i];
+    h+=`<tr><td>${m}</td><td class="tr">${Math.round(tT[i]/10000).toLocaleString()}万</td><td class="tr">${Math.round(tP[i]/10000).toLocaleString()}万</td><td class="tr ${d>=0?'up':'dn'}">${d>=0?'+':''}${Math.round(d/10000).toLocaleString()}万</td><td class="tr ${y>=100?'up':'dn'}">${y.toFixed(1)}%</td><td class="tr">${c.toLocaleString()}人</td></tr>`;});
+  const sum=a=>a.reduce((x,y)=>x+y,0);const sT=sum(tT),sP=sum(tP),sD=sT-sP,sY=sT/sP*100;
+  h+=`<tr class="tot"><td>合計</td><td class="tr">${Math.round(sT/10000).toLocaleString()}万</td><td class="tr">${Math.round(sP/10000).toLocaleString()}万</td><td class="tr ${sD>=0?'up':'dn'}">${sD>=0?'+':''}${Math.round(sD/10000).toLocaleString()}万</td><td class="tr ${sY>=100?'up':'dn'}">${sY.toFixed(1)}%</td><td class="tr">63,715人</td></tr></tbody>`;
+  el.innerHTML=h;
+}
+</script>
